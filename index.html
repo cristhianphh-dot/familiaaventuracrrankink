@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ranking Familia Aventura CR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg,#0f8bd9,#f15252,#ffca3a);
+      --panel-bg: rgba(0,0,0,0.35);
+      --accent: #ffdd33;
+      --text-main: #ffffff;
+      --danger: #ff6b6b;
+      --ok: #10c060;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color: var(--text-main);
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display:flex;
+      flex-direction:column;
+    }
+    header {
+      padding:8px 12px;
+      background: rgba(0,0,0,0.4);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+    }
+    header .title {
+      font-weight:700;
+      font-size:16px;
+    }
+    header .nav-buttons {
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .chip-button {
+      border:none;
+      border-radius:999px;
+      padding:6px 12px;
+      font-size:12px;
+      font-weight:600;
+      cursor:pointer;
+      background:#ffffff;
+      color:#0f4c81;
+      box-shadow:0 1px 3px rgba(0,0,0,0.4);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s;
+    }
+    .chip-button:disabled {
+      background:rgba(255,255,255,0.2);
+      color:rgba(255,255,255,0.6);
+      cursor:not-allowed;
+      box-shadow:none;
+      transform:none;
+    }
+    .chip-button:not(:disabled):hover {
+      transform:translateY(-1px);
+      box-shadow:0 3px 6px rgba(0,0,0,0.5);
+    }
+    main {
+      flex:1;
+      padding:12px;
+      display:flex;
+      justify-content:center;
+      align-items:stretch;
+    }
+    #app {
+      width:100%;
+      max-width:960px;
+    }
+    .card {
+      background:var(--panel-bg);
+      border-radius:18px;
+      padding:16px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.35);
+      backdrop-filter: blur(12px);
+    }
+    h2,h3 {
+      margin:0 0 8px 0;
+    }
+    .center { text-align:center; }
+    .grid-users {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+      gap:10px;
+      margin-top:12px;
+    }
+    .user-btn {
+      border:none;
+      border-radius:14px;
+      padding:10px;
+      font-size:14px;
+      font-weight:600;
+      cursor:pointer;
+      background:#ffffff;
+      color:#0f4c81;
+      box-shadow:0 3px 8px rgba(0,0,0,0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .user-btn:hover {
+      transform:translateY(-1px);
+      box-shadow:0 5px 12px rgba(0,0,0,0.45);
+    }
+    .category-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:10px;
+      margin-top:10px;
+    }
+    .category-card {
+      border-radius:16px;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      color:#fff;
+      text-shadow:0 1px 2px rgba(0,0,0,0.6);
+      box-shadow:0 4px 12px rgba(0,0,0,0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .category-card:hover {
+      transform:translateY(-2px);
+      box-shadow:0 7px 18px rgba(0,0,0,0.6);
+    }
+    .category-emoji {
+      font-size:32px;
+      margin-bottom:6px;
+    }
+    label {
+      font-size:13px;
+      font-weight:600;
+      display:block;
+      margin:8px 0 3px;
+    }
+    input, select, textarea {
+      width:100%;
+      border-radius:10px;
+      border:none;
+      padding:8px 10px;
+      font-size:14px;
+      margin-bottom:4px;
+      outline:none;
+    }
+    textarea { min-height:60px; resize:vertical; }
+    .pill-row {
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-bottom:6px;
+    }
+    .pill {
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,0.3);
+    }
+    .pill.active {
+      background:var(--accent);
+      color:#0f4c81;
+      border-color:transparent;
+      font-weight:700;
+    }
+    .primary-btn {
+      width:100%;
+      margin-top:8px;
+      border:none;
+      border-radius:14px;
+      padding:10px;
+      font-size:15px;
+      font-weight:700;
+      cursor:pointer;
+      background:var(--accent);
+      color:#0f4c81;
+      box-shadow:0 4px 10px rgba(0,0,0,0.5);
+    }
+    .primary-btn:disabled {
+      background:rgba(255,255,255,0.3);
+      color:rgba(255,255,255,0.8);
+      box-shadow:none;
+      cursor:not-allowed;
+    }
+    .small {
+      font-size:12px;
+      opacity:0.9;
+    }
+    .row {
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .row-between {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+    }
+    .tag {
+      border-radius:999px;
+      padding:2px 8px;
+      font-size:11px;
+      background:rgba(255,255,255,0.18);
+    }
+    .list {
+      margin-top:10px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .place-item {
+      display:flex;
+      gap:10px;
+      padding:8px;
+      border-radius:14px;
+      background:rgba(0,0,0,0.35);
+      cursor:pointer;
+      transition:background 0.1s;
+    }
+    .place-item:hover {
+      background:rgba(0,0,0,0.55);
+    }
+    .thumb {
+      width:64px;
+      height:64px;
+      border-radius:12px;
+      background:#ffffff22;
+      object-fit:cover;
+      flex-shrink:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:26px;
+    }
+    .rating-number {
+      font-weight:800;
+      font-size:18px;
+    }
+    .stars {
+      font-size:12px;
+      color:var(--accent);
+    }
+    .badge-danger { background:rgba(255,107,107,0.9); }
+    .badge-ok { background:rgba(16,192,96,0.9); }
+    .question {
+      margin:10px 0;
+      padding:8px;
+      border-radius:12px;
+      background:rgba(0,0,0,0.35);
+    }
+    .question-title {
+      font-size:14px;
+      font-weight:600;
+      margin-bottom:4px;
+    }
+    .option-row {
+      display:flex;
+      flex-wrap:wrap;
+      gap:4px;
+      margin-top:4px;
+    }
+    .option-btn {
+      border-radius:999px;
+      border:none;
+      padding:4px 8px;
+      font-size:11px;
+      display:flex;
+      align-items:center;
+      gap:4px;
+      cursor:pointer;
+      background:rgba(255,255,255,0.15);
+    }
+    .option-btn.active {
+      background:var(--accent);
+      color:#0f4c81;
+      font-weight:700;
+    }
+    .chips-line {
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      margin:6px 0;
+    }
+    .btn-ghost {
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.35);
+      padding:6px 10px;
+      background:transparent;
+      color:#fff;
+      font-size:12px;
+      cursor:pointer;
+    }
+    .btn-ghost.danger {
+      border-color:var(--danger);
+      color:var(--danger);
+    }
+    .btn-ghost.ok {
+      border-color:var(--ok);
+      color:var(--ok);
+    }
+    @media (max-width:600px){
+      header { flex-direction:column; align-items:flex-start; }
+      .row { flex-direction:column; align-items:flex-start; }
+      .row-between { flex-direction:column; align-items:flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">Ranking Familia Aventura CR</div>
+    <div class="nav-buttons">
+      <button class="chip-button" id="btn-nav-include" disabled>Incluir</button>
+      <button class="chip-button" id="btn-nav-evaluate" disabled>Evaluar</button>
+      <button class="chip-button" id="btn-nav-ranking" disabled>Ranking</button>
+    </div>
+  </header>
+  <main>
+    <div id="app"></div>
+  </main>
+  <script>// Ranking Familia Aventura CR
+// Versión estática (datos en localStorage). Lista para conectar a backend/Firebase si lo deseas.
+
+const USERS = [
+  "Cristhian",
+  "Mery",
+  "Isaac",
+  "Gabriel",
+  "Joshua",
+  "Andrea",
+  "Jimena",
+];
+
+const COUNTRIES = [
+  { name: "Costa Rica", continent: "América Central" },
+  { name: "Guatemala", continent: "América Central" },
+  { name: "Panamá", continent: "América Central" },
+  { name: "Nicaragua", continent: "América Central" },
+  { name: "México", continent: "América del Norte" },
+  { name: "Estados Unidos", continent: "América del Norte" },
+  { name: "Canadá", continent: "América del Norte" },
+  { name: "Brasil", continent: "América del Sur" },
+  { name: "Colombia", continent: "América del Sur" },
+  { name: "Perú", continent: "América del Sur" },
+  { name: "Chile", continent: "América del Sur" },
+  { name: "España", continent: "Europa" },
+  { name: "Italia", continent: "Europa" },
+  { name: "Francia", continent: "Europa" },
+  { name: "Alemania", continent: "Europa" },
+  { name: "Reino Unido", continent: "Europa" },
+  { name: "Japón", continent: "Asia" },
+  { name: "China", continent: "Asia" },
+  { name: "India", continent: "Asia" },
+];
+
+// Helpers para crear formularios
+function option(label5, label4, label3, label2, label1) {
+  return [
+    { value: 5, emoji: "😀", label: label5 },
+    { value: 4, emoji: "🙂", label: label4 },
+    { value: 3, emoji: "😐", label: label3 },
+    { value: 2, emoji: "🙁", label: label2 },
+    { value: 1, emoji: "😢", label: label1 },
+    { value: 0, emoji: "⚪", label: "No aplica" },
+  ];
+}
+
+// Para Naturaleza y Aventura solo tenemos los títulos y pesos, así que las opciones son genéricas.
+function genericOptions() {
+  return option(
+    "Excelente",
+    "Muy bueno",
+    "Aceptable",
+    "Bajo",
+    "Muy malo"
+  );
+}
+
+const FORM_NAT = {
+  id: "naturaleza",
+  title: "Naturaleza y Aventura",
+  totalWeight: 79,
+  emoji: "🌳",
+  colorClass: "background:linear-gradient(135deg,#10b981,#22c55e,#0ea5e9);",
+  questions: [
+    ["Belleza escénica", 5],
+    ["Seguridad del lugar", 5],
+    ["Facilidad de acceso", 5],
+    ["Acceso a agua potable", 5],
+    ["Factor WOW", 5],
+    ["Limpieza general", 4],
+    ["Actividades y diversión", 3],
+    ["Exclusividad o singularidad", 4],
+    ["Deseo de regresar", 3],
+    ["Acceso a electricidad", 4],
+    ["Servicios sanitarios", 4],
+    ["Clima durante la visita", 3],
+    ["Trato de locales", 3],
+    ["Potencial fotográfico", 3],
+    ["Conectividad", 3],
+    ["Basureros", 2],
+    ["Comida cercana", 4],
+    ["Costo total del viaje", 4],
+    ["Espacios familiares", 3],
+    ["Estacionamiento", 2],
+    ["Gasolinera cercana", 2],
+    ["Supermercados", 2],
+  ].map((q, idx) => ({
+    id: "nat_q" + (idx + 1),
+    text: q[0],
+    weight: q[1],
+    options: genericOptions(),
+  })),
+};
+
+// Comida y Gastronomía (texto completo)
+const FORM_COMIDA = {
+  id: "comida",
+  title: "Comida y Gastronomía",
+  totalWeight: 53,
+  emoji: "🍽️",
+  colorClass: "background:linear-gradient(135deg,#fb923c,#ef4444,#facc15);",
+  questions: [
+    {
+      id: "food_q1",
+      text: "Sabor del plato principal",
+      weight: 5,
+      options: option(
+        "Excepcional y lleno de sabor",
+        "Muy bueno",
+        "Aceptable",
+        "Poco sabroso",
+        "Sin sabor o mal preparado"
+      ),
+    },
+    {
+      id: "food_q2",
+      text: "Calidad de los ingredientes",
+      weight: 5,
+      options: option(
+        "Muy frescos y naturales",
+        "Buenos",
+        "Regulares",
+        "Dudosamente frescos",
+        "Malos o recalentados"
+      ),
+    },
+    {
+      id: "food_q3",
+      text: "Presentación del plato",
+      weight: 3,
+      options: option(
+        "Muy atractiva y cuidada",
+        "Bonita",
+        "Normal",
+        "Descuidada",
+        "Mala presentación"
+      ),
+    },
+    {
+      id: "food_q4",
+      text: "Singularidad o estilo culinario",
+      weight: 3,
+      options: option(
+        "Único o innovador",
+        "Muy especial",
+        "Algo distinto",
+        "Común",
+        "Sin estilo propio"
+      ),
+    },
+    {
+      id: "food_q5",
+      text: "Temperatura o punto de cocción",
+      weight: 5,
+      options: option(
+        "Perfecta",
+        "Muy buena",
+        "Aceptable",
+        "Fría o algo mal cocida",
+        "Mal cocida o recalentada"
+      ),
+    },
+    {
+      id: "food_q6",
+      text: "Porción servida",
+      weight: 2,
+      options: option(
+        "Muy abundante",
+        "Suficiente",
+        "Aceptable",
+        "Escasa",
+        "Muy poca"
+      ),
+    },
+    {
+      id: "food_q7",
+      text: "Relación precio–calidad",
+      weight: 5,
+      options: option(
+        "Excelente relación",
+        "Buena",
+        "Aceptable",
+        "Cara para lo que ofrece",
+        "Muy cara o injustificada"
+      ),
+    },
+    {
+      id: "food_q8",
+      text: "Relación precio–cantidad servida",
+      weight: 5,
+      options: option(
+        "Porción grande y precio justo",
+        "Porción adecuada al precio",
+        "Aceptable",
+        "Precio alto para poca comida",
+        "Muy caro y porción mínima"
+      ),
+    },
+    {
+      id: "food_q9",
+      text: "Variedad del menú",
+      weight: 3,
+      options: option(
+        "Muy variado y creativo",
+        "Variado",
+        "Regular",
+        "Limitado",
+        "Muy pobre"
+      ),
+    },
+    {
+      id: "food_q10",
+      text: "Servicio y atención del personal",
+      weight: 3,
+      options: option(
+        "Excelente y amable",
+        "Muy bueno",
+        "Aceptable",
+        "Lento o indiferente",
+        "Grosero o descortés"
+      ),
+    },
+    {
+      id: "food_q11",
+      text: "Limpieza e higiene del lugar",
+      weight: 3,
+      options: option(
+        "Muy limpio",
+        "Limpio",
+        "Aceptable",
+        "Sucio",
+        "Muy sucio"
+      ),
+    },
+    {
+      id: "food_q12",
+      text: "Ambiente y comodidad del local",
+      weight: 3,
+      options: option(
+        "Muy agradable y cómodo",
+        "Agradable",
+        "Regular",
+        "Incómodo",
+        "Muy incómodo"
+      ),
+    },
+    {
+      id: "food_q13",
+      text: "Tiempo de espera",
+      weight: 3,
+      options: option(
+        "Muy rápido",
+        "Razonable",
+        "Aceptable",
+        "Lento",
+        "Muy lento"
+      ),
+    },
+    {
+      id: "food_q14",
+      text: "Bebidas y acompañamientos",
+      weight: 2,
+      options: option(
+        "Excelentes",
+        "Buenos",
+        "Aceptables",
+        "Regulares",
+        "Malos"
+      ),
+    },
+    {
+      id: "food_q15",
+      text: "Experiencia general gastronómica",
+      weight: 1,
+      options: option(
+        "Extraordinaria",
+        "Muy buena",
+        "Buena",
+        "Regular",
+        "Mala"
+      ),
+    },
+  ],
+};
+
+// Ciudades y Pueblos (texto abreviado pero fiel)
+const FORM_CIUDADES = {
+  id: "ciudades",
+  title: "Ciudades y Pueblos",
+  totalWeight: 81,
+  emoji: "🏙️",
+  colorClass: "background:linear-gradient(135deg,#3b82f6,#06b6d4,#4f46e5);",
+  questions: [
+    ["Belleza escénica y encanto del lugar",5, option(
+      "Muy atractivo y pintoresco",
+      "Bonito y agradable",
+      "Aceptable",
+      "Poco atractivo",
+      "Sin encanto"
+    )],
+    ["Seguridad en calles y espacios públicos",5, option(
+      "Muy seguro",
+      "Seguro",
+      "Aceptable",
+      "Inseguro",
+      "Peligroso"
+    )],
+    ["Limpieza general del pueblo o ciudad",4, option(
+      "Muy limpio",
+      "Limpio",
+      "Aceptable",
+      "Sucio",
+      "Muy sucio"
+    )],
+    ["Acceso y calidad de carreteras",4, option(
+      "Pavimentadas y bien señalizadas",
+      "Buenas condiciones",
+      "Aceptables",
+      "Dañadas o con huecos",
+      "En mal estado o peligrosas"
+    )],
+    ["Identidad cultural y tradiciones locales",5, option(
+      "Muy auténtico y lleno de tradiciones",
+      "Culturalmente destacado",
+      "Atractivo",
+      "Común",
+      "Sin identidad marcada"
+    )],
+    ["Hospitalidad y amabilidad de los habitantes",4, option(
+      "Muy amables y acogedores",
+      "Amables",
+      "Indiferentes",
+      "Poco amables",
+      "Groseros"
+    )],
+    ["Valor histórico o patrimonial",4, option(
+      "Muy importante",
+      "Interesante",
+      "Aceptable",
+      "Poco relevante",
+      "Sin valor histórico"
+    )],
+    ["Actividades culturales y ferias locales",3, option(
+      "Muchas y variadas",
+      "Varias",
+      "Algunas",
+      "Pocas",
+      "No existen"
+    )],
+    ["Oferta gastronómica local (comida típica)",4, option(
+      "Excelente variedad y calidad",
+      "Buena",
+      "Aceptable",
+      "Poca variedad",
+      "Muy limitada"
+    )],
+    ["Acceso a agua potable",5, option(
+      "Varios puntos gratis",
+      "Gratis pero pocos",
+      "Gratis pero lejanos",
+      "Hay, pero de pago",
+      "No hay"
+    )],
+    ["Acceso a electricidad",4, option(
+      "Varias tomas gratis",
+      "Algunas zonas",
+      "Pocas",
+      "Solo de pago",
+      "No hay"
+    )],
+    ["Servicios sanitarios (baños)",4, option(
+      "Limpios, gratis y varios puntos",
+      "Gratis pero pocos",
+      "Gratis pero lejanos",
+      "Algunos, pero de pago",
+      "No hay ninguno"
+    )],
+    ["Basureros y limpieza ambiental",3, option(
+      "Suficientes y limpios",
+      "Algunos",
+      "Muy pocos",
+      "Llenos o sucios",
+      "No hay"
+    )],
+    ["Conectividad móvil e internet",3, option(
+      "Señal excelente y wifi gratis",
+      "Buena señal y wifi disponible",
+      "Regular",
+      "Débil o intermitente",
+      "Sin señal ni wifi"
+    )],
+    ["Estacionamiento o acceso vehicular",3, option(
+      "Parqueo amplio y gratis cerca",
+      "Parqueo gratis pero alejado",
+      "Parqueo de pago cercano",
+      "Parqueo de pago y alejado",
+      "No hay parqueo"
+    )],
+    ["Costo general de hospedaje y alimentación",3, option(
+      "Muy accesible",
+      "Barato",
+      "Razonable",
+      "Algo caro",
+      "Muy caro"
+    )],
+    ["Espacios públicos y parques urbanos",3, option(
+      "Amplios, limpios y bien cuidados",
+      "Buenos",
+      "Aceptables",
+      "Descuidada conservación",
+      "En mal estado"
+    )],
+    ["Oportunidades de compras y artesanías",3, option(
+      "Muy variadas y de calidad",
+      "Variadas",
+      "Aceptables",
+      "Limitadas",
+      "Muy pocas o ninguna"
+    )],
+    ["Precio de artesanías y productos locales",2, option(
+      "Muy económicos",
+      "Buenos precios",
+      "Aceptables",
+      "Algo caros",
+      "Muy caros"
+    )],
+    ["Supermercados y tiendas de alimentos",3, option(
+      "Mucho surtido y económico",
+      "Mucho surtido, precio razonable",
+      "Poco surtido, precio razonable",
+      "Poco surtido y caro",
+      "Muy poco surtido o no hay"
+    )],
+    ["Comodidad y orden del transporte público",2, option(
+      "Muy cómodo y organizado",
+      "Bueno",
+      "Regular",
+      "Lento o desorganizado",
+      "Muy deficiente"
+    )],
+    ["Disponibilidad de combustible o gasolineras",2, option(
+      "A menos de 5 km",
+      "A menos de 20 km",
+      "A menos de 35 km",
+      "A menos de 50 km",
+      "A más de 50 km o no hay"
+    )],
+    ["Capacidad del lugar para recibir turistas",3, option(
+      "Muy bien organizado y preparado",
+      "Bien organizado",
+      "Aceptable",
+      "Desorganizado",
+      "Sin infraestructura turística"
+    )],
+  ].map((q, idx) => ({
+    id: "city_q" + (idx + 1),
+    text: q[0],
+    weight: q[1],
+    options: q[2],
+  })),
+};
+
+// Monumentos y sitios históricos
+const FORM_MON = {
+  id: "monumentos",
+  title: "Monumentos y Sitios Históricos",
+  totalWeight: 78,
+  emoji: "🏛️",
+  colorClass: "background:linear-gradient(135deg,#a855f7,#ec4899,#f97316);",
+  questions: [
+    ["Valor histórico o religioso del lugar",5],
+    ["Estado de conservación o restauración",5],
+    ["Impacto visual o arquitectónico",5],
+    ["Claridad y calidad de la información histórica",4],
+    ["Accesibilidad al sitio (vías, caminos, transporte)",3],
+    ["Seguridad en el entorno",5],
+    ["Limpieza general del sitio",4],
+    ["Basureros y mantenimiento ambiental",3],
+    ["Servicios sanitarios (baños)",4],
+    ["Acceso a agua potable",5],
+    ["Acceso a electricidad",4],
+    ["Conectividad móvil e internet",3],
+    ["Disponibilidad de combustible o gasolineras",2],
+    ["Disponibilidad de alimentación o restaurantes cercanos",3],
+    ["Estacionamiento o acceso vehicular",3],
+    ["Espacios para descanso o sombra",3],
+    ["Trato del personal o guías locales",4],
+    ["Costo de entrada o visita",3],
+    ["Valor “wow” o experiencia emocional",5],
+    ["Exclusividad o singularidad del sitio",4],
+    ["Deseo de regresar o recomendar",4],
+  ].map((q, idx) => ({
+    id: "mon_q" + (idx + 1),
+    text: q[0],
+    weight: q[1],
+    options: genericOptions(),
+  })),
+};
+
+// Parques y espacios recreativos (texto completo)
+const FORM_PARQUES = {
+  id: "parques",
+  title: "Parques y Espacios Recreativos",
+  totalWeight: 80,
+  emoji: "🌲",
+  colorClass: "background:linear-gradient(135deg,#22c55e,#84cc16,#facc15);",
+  questions: [
+    ["Naturaleza y entorno ecológico del parque",5, option(
+      "Parque natural con abundante flora y fauna",
+      "Con buena vegetación y zonas verdes amplias",
+      "Vegetación moderada o controlada",
+      "Poca vegetación o áreas reducidas",
+      "Sin árboles ni elementos naturales"
+    )],
+    ["Diseño urbano o artístico del parque (plazas, esculturas, fuentes)",5, option(
+      "Excelente diseño y atractivo visual",
+      "Muy bonito y bien cuidado",
+      "Aceptable",
+      "Sencillo o poco atractivo",
+      "Desgastado o sin valor visual"
+    )],
+    ["Seguridad del parque y alrededores",5, option(
+      "Muy seguro",
+      "Seguro",
+      "Aceptable",
+      "Inseguro",
+      "Peligroso"
+    )],
+    ["Limpieza general del parque",4, option(
+      "Muy limpio",
+      "Limpio",
+      "Aceptable",
+      "Sucio",
+      "Muy sucio"
+    )],
+    ["Basureros y mantenimiento ambiental",3, option(
+      "Suficientes y limpios",
+      "Algunos",
+      "Muy pocos",
+      "Llenos o sucios",
+      "No hay"
+    )],
+    ["Servicios sanitarios (baños)",4, option(
+      "Limpios, gratis y varios puntos",
+      "Gratis pero pocos",
+      "Gratis pero lejanos",
+      "Algunos, pero de pago",
+      "No hay ninguno"
+    )],
+    ["Acceso a agua potable",5, option(
+      "Varios puntos gratis",
+      "Gratis pero pocos",
+      "Gratis pero lejanos",
+      "Hay, pero de pago",
+      "No hay"
+    )],
+    ["Acceso a electricidad",4, option(
+      "Varias tomas gratis",
+      "Algunas zonas",
+      "Pocas",
+      "Solo de pago",
+      "No hay"
+    )],
+    ["Comodidad de bancas, mesas y áreas para sentarse",3, option(
+      "Muy cómodas y bien distribuidas",
+      "Cómodas",
+      "Aceptables",
+      "Pocas o incómodas",
+      "Deterioradas o inexistentes"
+    )],
+    ["Espacios de sombra o zonas techadas",3, option(
+      "Amplias y frescas",
+      "Buenas",
+      "Aceptables",
+      "Pocas",
+      "Ninguna"
+    )],
+    ["Áreas de juegos o entretenimiento para niños",3, option(
+      "Varias y en excelente estado",
+      "Buen estado general",
+      "Aceptables",
+      "Pocas o deterioradas",
+      "No hay"
+    )],
+    ["Áreas de picnic o zonas para compartir",4, option(
+      "Amplias y bien equipadas",
+      "Buenas",
+      "Aceptables",
+      "Pocas",
+      "Ninguna"
+    )],
+    ["Actividades recreativas o deportivas",3, option(
+      "Variadas (canchas, senderos, patinaje, etc.)",
+      "Buenas opciones",
+      "Aceptables",
+      "Pocas",
+      "Ninguna"
+    )],
+    ["Nivel de ruido y tranquilidad ambiental",3, option(
+      "Muy tranquilo y agradable",
+      "Tranquilo",
+      "Aceptable",
+      "Algo ruidoso",
+      "Muy ruidoso o incómodo"
+    )],
+    ["Comodidad y acceso peatonal alrededor del parque",3, option(
+      "Aceras amplias y seguras",
+      "Buen acceso peatonal",
+      "Aceptable",
+      "Estrecho o irregular",
+      "Difícil o peligroso"
+    )],
+    ["Disponibilidad de parqueo en los alrededores",3, option(
+      "Abundante y gratis cerca del parque",
+      "Gratis pero limitado",
+      "De pago cercano",
+      "De pago y alejado",
+      "No hay parqueo disponible"
+    )],
+    ["Comida o alimentación cercana",3, option(
+      "Varias opciones y de buena calidad",
+      "Algunas opciones buenas",
+      "Aceptables",
+      "Pocas y caras",
+      "No hay"
+    )],
+    ["Conectividad móvil e internet",3, option(
+      "Señal excelente y wifi gratis",
+      "Buena señal y wifi disponible",
+      "Regular",
+      "Débil o intermitente",
+      "Sin señal ni wifi"
+    )],
+    ["Accesibilidad para personas mayores o con movilidad reducida",2, option(
+      "Totalmente accesible y adaptado",
+      "Muy accesible",
+      "Aceptable",
+      "Parcialmente accesible",
+      "No accesible"
+    )],
+    ["Costo o tarifa de entrada",3, option(
+      "Gratis",
+      "Muy barato",
+      "Razonable",
+      "Algo caro",
+      "Muy caro"
+    )],
+    ["Valor “wow” o experiencia general",5, option(
+      "Inolvidable",
+      "Sorprendente",
+      "Agradable",
+      "Común",
+      "Sin atractivo"
+    )],
+    ["Deseo de regresar o recomendar",4, option(
+      "Definitivamente regresaría",
+      "Me gustaría volver",
+      "Tal vez",
+      "No es prioridad",
+      "No regresaría"
+    )],
+  ].map((q, idx) => ({
+    id: "park_q" + (idx + 1),
+    text: q[0],
+    weight: q[1],
+    options: q[2],
+  })),
+};
+
+const FORMS = [FORM_NAT, FORM_COMIDA, FORM_CIUDADES, FORM_MON, FORM_PARQUES];
+
+// ------------- Persistencia en localStorage --------------
+
+const STORAGE_KEY = "ranking_familia_aventura_data_v1";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { places: [], evaluations: {} };
+    const parsed = JSON.parse(raw);
+    if (!parsed.places) parsed.places = [];
+    if (!parsed.evaluations) parsed.evaluations = {};
+    return parsed;
+  } catch (e) {
+    console.warn("Error loading state", e);
+    return { places: [], evaluations: {} };
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// state global
+let state = loadState();
+let currentUser = localStorage.getItem("fa_current_user") || null;
+let currentView = currentUser ? "home" : "user";
+let currentCategoryId = null;
+let currentPlaceId = null;
+let rankingSort = "date"; // date | score
+let rankingView = "image"; // image | list
+
+// ------------ Helpers de cálculo -----------------
+
+
+function calculateScoreForAnswers(form, answers){
+  let actual = 0;
+  let max = 0;
+  form.questions.forEach(q=>{
+    const w = q.weight;
+    const v = answers[q.id] ?? 0;
+    max += w*5;
+    actual += v*w;
+  });
+  let score100 = max>0 ? (actual/max)*100 : 0;
+  if(score100<0) score100=0;
+  if(score100>100) score100=100;
+  let score10=score100/10;
+  return {score100:Number(score100.toFixed(2)), score10:Number(score10.toFixed(2))};
+};
+function score100ToStars(score100) {
+  // Estrellas por tramo:
+  // 0–9 = 1, 10–19 = 2, ..., 90–100 = 10
+  if (score100 < 0) score100 = 0;
+  if (score100 > 100) score100 = 100;
+
+  let stars = Math.floor(score100 / 10) + 1;
+  if (stars > 10) stars = 10;
+  if (stars < 1) stars = 1;
+  return stars;
+}
+
+
+function average(arr) {
+  if (!arr.length) return 0;
+  const sum = arr.reduce((a, b) => a + b, 0);
+  return Number((sum / arr.length).toFixed(2));
+}
+
+function getFormById(id) {
+  return FORMS.find((f) => f.id === id);
+}
+
+function generateId() {
+  return "p_" + Math.random().toString(36).slice(2, 10);
+}
+
+// ------------- Render principal ------------------
+
+const app = document.getElementById("app");
+const btnInclude = document.getElementById("btn-nav-include");
+const btnEvaluate = document.getElementById("btn-nav-evaluate");
+const btnRanking = document.getElementById("btn-nav-ranking");
+
+btnInclude.addEventListener("click", () => {
+  if (!currentUser) return;
+  currentView = "include";
+  render();
+});
+btnEvaluate.addEventListener("click", () => {
+  if (!currentUser) return;
+  currentView = "evaluate";
+  render();
+});
+btnRanking.addEventListener("click", () => {
+  if (!currentUser) return;
+  currentView = "ranking";
+  render();
+});
+
+function setUser(user) {
+  currentUser = user;
+  localStorage.setItem("fa_current_user", user);
+  currentView = "home";
+  render();
+}
+
+function deletePlace(placeId) {
+  if (!confirm("¿Eliminar este lugar y todas sus evaluaciones?")) return;
+  state.places = state.places.filter((p) => p.id !== placeId);
+  delete state.evaluations[placeId];
+  saveState();
+  currentView = "ranking";
+  render();
+}
+
+function getEvaluationsForPlace(placeId) {
+  return state.evaluations[placeId] || {};
+}
+
+function getAggregateForPlace(placeId) {
+  const evals = getEvaluationsForPlace(placeId);
+  const scores100 = [];
+  const scores10 = [];
+  Object.values(evals).forEach((ev) => {
+    scores100.push(ev.score100);
+    scores10.push(ev.score10);
+  });
+  const score100 = scores100.length ? average(scores100) : 0;
+  const score10 = scores10.length ? average(scores10) : 0;
+  const stars = score100ToStars(score100);
+  const count = scores10.length;
+  return { score100, score10, stars, count };
+}
+
+// ------------ Vistas -----------------------------
+
+function render() {
+  // Estado de botones de navegación
+  const navDisabled = !currentUser;
+  btnInclude.disabled = navDisabled;
+  btnEvaluate.disabled = navDisabled;
+  btnRanking.disabled = navDisabled;
+
+  if (!currentUser) {
+    renderUserSelect();
+    return;
+  }
+
+  if (currentView === "home") {
+    renderHome();
+  } else if (currentView === "include") {
+    renderInclude();
+  } else if (currentView === "evaluate") {
+    renderEvaluate();
+  } else if (currentView === "ranking") {
+    renderRanking();
+  } else if (currentView === "details") {
+    renderDetails();
+  } else if (currentView === "questionnaire") {
+    renderQuestionnaire();
+  }
+}
+
+// ---- Vista selección de usuario ----
+
+function renderUserSelect() {
+  app.innerHTML = `
+    <div class="card">
+      <h2 class="center">Selecciona tu usuario</h2>
+      <p class="center small">Solo los 7 usuarios autorizados pueden evaluar lugares.</p>
+      <div class="grid-users">
+        ${USERS.map(
+          (u) => `<button class="user-btn" data-user="${u}">${u}</button>`
+        ).join("")}
+      </div>
+    </div>
+  `;
+  app.querySelectorAll(".user-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setUser(btn.dataset.user));
+  });
+}
+
+// ---- Vista Home (categorías) ----
+
+function renderHome() {
+  app.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h2>Hola, ${currentUser}</h2>
+          <p class="small">Elige una categoría para incluir un nuevo lugar o usa los botones superiores.</p>
+        </div>
+        <button class="btn-ghost" id="btn-change-user">Cambiar usuario</button>
+      </div>
+      <div class="category-grid">
+        ${FORMS.map((f) => {
+          return `<div class="category-card" style="${f.colorClass}" data-cat="${f.id}">
+            <div class="category-emoji">${f.emoji}</div>
+            <div style="font-weight:700;font-size:14px;text-align:center">${f.title}</div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+  `;
+  app.querySelector("#btn-change-user").addEventListener("click", () => {
+    currentUser = null;
+    localStorage.removeItem("fa_current_user");
+    currentView = "user";
+    render();
+  });
+  app.querySelectorAll(".category-card").forEach((el) => {
+    el.addEventListener("click", () => {
+      currentCategoryId = el.dataset.cat;
+      currentView = "include";
+      render();
+    });
+  });
+}
+
+// ---- Vista Incluir lugar ----
+
+const REGIONS = [
+  "Costa Rica",
+  "América Central",
+  "América del Norte",
+  "América del Sur",
+  "Europa",
+  "Asia",
+  "Otros",
+];
+
+function renderInclude() {
+  const formOptions = FORMS.map(
+    (f) =>
+      `<option value="${f.id}" ${
+        f.id === currentCategoryId ? "selected" : ""
+      }>${f.title}</option>`
+  ).join("");
+  const regionOptions = REGIONS.map(
+    (r) => `<span class="pill" data-region="${r}">${r}</span>`
+  ).join("");
+
+  app.innerHTML = `
+    <div class="card">
+      <h2 class="center">Incluir nuevo lugar</h2>
+      <p class="small center">Completa los datos. Luego podrás evaluarlo tú y el resto de la familia.</p>
+
+      <label>Categoría</label>
+      <select id="sel-category">
+        <option value="">Selecciona una categoría</option>
+        ${formOptions}
+      </select>
+
+      <label>Nombre del lugar *</label>
+      <input id="inp-name" placeholder="Ej: Volcán Irazú" />
+
+      <label>Imagen del lugar (desde tu dispositivo)</label>
+      <input id="inp-image" type="file" accept="image/*" />
+
+      <label>Región</label>
+      <div class="pill-row" id="region-row">
+        ${regionOptions}
+      </div>
+
+      <label>País (debe existir en la lista)</label>
+      <input id="inp-country" list="countries" placeholder="Ej: Costa Rica" />
+      <datalist id="countries">
+        ${COUNTRIES.map((c) => `<option value="${c.name}"></option>`).join("")}
+      </datalist>
+      <div class="small" id="continent-info"></div>
+
+      <button class="primary-btn" id="btn-save">Guardar lugar</button>
+    </div>
+  `;
+
+  const selCategory = document.getElementById("sel-category");
+  const nameInput = document.getElementById("inp-name");
+  const imageInput = document.getElementById("inp-image");
+  const countryInput = document.getElementById("inp-country");
+  const continentInfo = document.getElementById("continent-info");
+  const regionRow = document.getElementById("region-row");
+
+  if (currentCategoryId) selCategory.value = currentCategoryId;
+
+  let regionValue = REGIONS[0];
+
+  function updateRegionPills() {
+    regionRow.querySelectorAll(".pill").forEach((el) => {
+      el.classList.toggle("active", el.dataset.region === regionValue);
+    });
+  }
+  updateRegionPills();
+
+  regionRow.querySelectorAll(".pill").forEach((el) => {
+    el.addEventListener("click", () => {
+      regionValue = el.dataset.region;
+      updateRegionPills();
+    });
+  });
+
+  function updateContinent() {
+    const val = countryInput.value.trim().toLowerCase();
+    const found = COUNTRIES.find(
+      (c) => c.name.toLowerCase() === val
+    );
+    if (found) {
+      continentInfo.textContent = "Continente detectado: " + found.continent;
+      continentInfo.style.color = "#ffffff";
+    } else {
+      continentInfo.textContent =
+        "Escribe un país válido de la lista. Si no existe, no se puede continuar.";
+      continentInfo.style.color = "#ffeaa7";
+    }
+  }
+  countryInput.addEventListener("input", updateContinent);
+  updateContinent();
+
+  document.getElementById("btn-save").addEventListener("click", () => {
+    const catId = selCategory.value;
+    const name = nameInput.value.trim();
+    const country = countryInput.value.trim();
+    const countryObj = COUNTRIES.find(
+      (c) => c.name.toLowerCase() === country.toLowerCase()
+    );
+    if (!catId || !name || !countryObj) {
+      alert("Falta categoría, nombre o un país válido.");
+      return;
+    }
+
+    const file = imageInput && imageInput.files ? imageInput.files[0] : null;
+
+    const finalizeSave = (imageUrl) => {
+      const place = {
+        id: generateId(),
+        name,
+        imageUrl: imageUrl || "",
+        region: regionValue,
+        country: countryObj.name,
+      continent: countryObj.continent,
+      categoryId: catId,
+      createdAt: Date.now(),
+      createdBy: currentUser,
+    };
+    state.places.unshift(place);
+    saveState();
+    currentCategoryId = catId;
+    alert("Lugar guardado correctamente. Ahora puedes evaluarlo.");
+    currentView = "evaluate";
+    render();
+  };
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      finalizeSave(ev.target.result);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    finalizeSave("");
+  }
+});
+}
+
+// ---- Vista Evaluar (lista simple de lugares) ----
+
+function renderEvaluate() {
+  if (state.places.length === 0) {
+    app.innerHTML = `
+      <div class="card">
+        <h2 class="center">Evaluar lugares</h2>
+        <p class="center">Todavía no hay lugares. Usa el botón "Incluir" para agregar el primero.</p>
+      </div>
+    `;
+    return;
+  }
+  const items = state.places
+    .map((p) => {
+      const aggregate = getAggregateForPlace(p.id);
+      const evals = getEvaluationsForPlace(p.id);
+      const done = !!evals[currentUser];
+      return { p, aggregate, done };
+    })
+    .map(({ p, aggregate, done }) => {
+      const stars = "★".repeat(aggregate.stars) + "☆".repeat(10 - aggregate.stars);
+      return `
+        <div class="place-item" data-id="${p.id}">
+          <div class="thumb">
+            ${p.imageUrl ? `<img src="${p.imageUrl}" class="thumb" />` : "📍"}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:600;">${p.name}</div>
+            <div class="small">${p.country} · ${p.continent}</div>
+            <div class="small">${aggregate.count} de 7 evaluaciones completadas</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="rating-number">${aggregate.score10.toFixed(2)}</div>
+            <div class="stars">${stars}</div>
+            <div class="small" style="margin-top:2px;">
+              ${
+                done
+                  ? '<span class="tag badge-ok">Tu evaluación está lista</span>'
+                  : '<span class="tag badge-danger">Pendiente</span>'
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  app.innerHTML = `
+    <div class="card">
+      <h2 class="center">Evaluar lugares</h2>
+      <p class="small center">Toca un lugar para verlo en detalle y llenar/modificar tu evaluación.</p>
+      <div class="list">
+        ${items}
+      </div>
+    </div>
+  `;
+  app.querySelectorAll(".place-item").forEach((el) => {
+    el.addEventListener("click", () => {
+      currentPlaceId = el.dataset.id;
+      currentView = "details";
+      render();
+    });
+  });
+}
+
+// ---- Vista Ranking ----
+
+function renderRanking() {
+  if (state.places.length === 0) {
+    app.innerHTML = `
+      <div class="card">
+        <h2 class="center">Ranking general</h2>
+        <p class="center">No hay lugares aún. Inicia agregando uno desde "Incluir".</p>
+      </div>
+    `;
+    return;
+  }
+
+  // Preparar datos con agregados
+  let items = state.places.map((p) => {
+    const agg = getAggregateForPlace(p.id);
+    return { p, agg };
+  });
+
+  if (rankingSort === "score") {
+    items.sort((a, b) => b.agg.score10 - a.agg.score10);
+  } else {
+    // Fecha de inclusión (ya vienen en orden, pero aseguramos)
+    items.sort((a, b) => b.p.createdAt - a.p.createdAt);
+  }
+
+  const listHtml = items
+    .map(({ p, agg }) => {
+      const stars = "★".repeat(agg.stars) + "☆".repeat(10 - agg.stars);
+      const evals = getEvaluationsForPlace(p.id);
+      const done = !!evals[currentUser];
+      const baseClass =
+        rankingView === "image" ? "place-item" : "place-item no-image";
+
+      return `
+        <div class="${baseClass}" data-id="${p.id}">
+          ${
+            rankingView === "image"
+              ? `<div class="thumb">${
+                  p.imageUrl
+                    ? `<img src="${p.imageUrl}" class="thumb" />`
+                    : "📍"
+                }</div>`
+              : ""
+          }
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:600;">${p.name}</div>
+            <div class="small">${p.country} · ${p.continent}</div>
+            <div class="small">${agg.count} de 7 evaluaciones completadas</div>
+            <div class="chips-line">
+              <button class="btn-ghost ok btn-eval" data-id="${p.id}">Evaluar</button>
+              <button class="btn-ghost danger btn-del" data-id="${p.id}">Eliminar</button>
+              <button class="btn-ghost btn-det" data-id="${p.id}">Detalles</button>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="rating-number">${agg.score10.toFixed(2)}</div>
+            <div class="stars">${stars}</div>
+            <div class="small" style="margin-top:2px;">
+              ${
+                done
+                  ? '<span class="tag badge-ok">Tú ya evaluaste</span>'
+                  : '<span class="tag badge-danger">Pendiente</span>'
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <h2>Ranking general</h2>
+        <div class="chips-line">
+          <select id="sel-sort">
+            <option value="date" ${rankingSort === "date" ? "selected" : ""}>Fecha de inclusión</option>
+            <option value="score" ${rankingSort === "score" ? "selected" : ""}>Mejor puntuado</option>
+          </select>
+          <button class="btn-ghost" id="btn-view-image">${
+            rankingView === "image" ? "Ver solo lista" : "Ver con imágenes"
+          }</button>
+        </div>
+      </div>
+      <div class="list">
+        ${listHtml}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("sel-sort").addEventListener("change", (e) => {
+    rankingSort = e.target.value;
+    renderRanking();
+  });
+
+  document.getElementById("btn-view-image").addEventListener("click", () => {
+    rankingView = rankingView === "image" ? "list" : "image";
+    renderRanking();
+  });
+
+  app.querySelectorAll(".btn-eval").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentPlaceId = btn.dataset.id;
+      currentView = "questionnaire";
+      render();
+    });
+  });
+  app.querySelectorAll(".btn-del").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deletePlace(btn.dataset.id);
+    });
+  });
+  app.querySelectorAll(".btn-det").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentPlaceId = btn.dataset.id;
+      currentView = "details";
+      render();
+    });
+  });
+  app.querySelectorAll(".place-item").forEach((el) => {
+    el.addEventListener("click", () => {
+      currentPlaceId = el.dataset.id;
+      currentView = "details";
+      render();
+    });
+  });
+}
+
+// ---- Vista Detalles ----
+
+function renderDetails() {
+  const place = state.places.find((p) => p.id === currentPlaceId);
+  if (!place) {
+    currentView = "ranking";
+    render();
+    return;
+  }
+  const form = getFormById(place.categoryId);
+  const aggregate = getAggregateForPlace(place.id);
+  const stars = "★".repeat(aggregate.stars) + "☆".repeat(10 - aggregate.stars);
+  const evals = getEvaluationsForPlace(place.id);
+
+  const listUsers = USERS.map((u) => {
+    const ev = evals[u];
+    if (ev) {
+      return `<div class="row-between small"><span>${u}</span><span>✔ ${ev.score10.toFixed(
+        2
+      )}</span></div>`;
+    } else {
+      return `<div class="row-between small"><span>${u}</span><span>✖ Pendiente</span></div>`;
+    }
+  }).join("");
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="row-between">
+        <h2>${place.name}</h2>
+        <div class="chips-line">
+          <button class="btn-ghost" id="btn-back-ranking">Volver al ranking</button>
+          <button class="btn-ghost ok" id="btn-include-new">Incluir nuevo</button>
+          <button class="btn-ghost danger" id="btn-del-place">Eliminar</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <div class="thumb" style="width:96px;height:96px;">
+          ${
+            place.imageUrl
+              ? `<img src="${place.imageUrl}" class="thumb" style="width:96px;height:96px;" />`
+              : "📍"
+          }
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div class="small">${form.title}</div>
+          <div class="small">${place.country} · ${place.continent} · ${place.region}</div>
+          <div style="margin-top:6px;">
+            <div class="rating-number">${aggregate.score10.toFixed(2)}</div>
+            <div class="stars">${stars}</div>
+            <div class="small">${aggregate.count} de 7 evaluaciones registradas</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chips-line" style="margin-top:10px;">
+        <button class="btn-ghost" id="btn-replace-image">Reemplazar imagen</button>
+        <input type="file" id="file-replace-image" accept="image/*" style="display:none" />
+      </div>
+
+      <h3 style="margin-top:14px;">Quiénes han evaluado</h3>
+      <div style="max-height:160px;overflow:auto;margin-bottom:8px;">
+        ${listUsers}
+      </div>
+
+      <div class="chips-line">
+        <button class="btn-ghost ok" id="btn-eval-now">Evaluar / Modificar mi evaluación</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-back-ranking").addEventListener("click", () => {
+    currentView = "ranking";
+    render();
+  });
+  document.getElementById("btn-include-new").addEventListener("click", () => {
+    currentCategoryId = place.categoryId;
+    currentView = "include";
+    render();
+  });
+  document.getElementById("btn-del-place").addEventListener("click", () => {
+    deletePlace(place.id);
+  });
+  document.getElementById("btn-eval-now").addEventListener("click", () => {
+    currentView = "questionnaire";
+    render();
+  });
+
+  const btnReplace = document.getElementById("btn-replace-image");
+  const fileReplace = document.getElementById("file-replace-image");
+  if (btnReplace && fileReplace) {
+    btnReplace.addEventListener("click", () => {
+      fileReplace.click();
+    });
+    fileReplace.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        place.imageUrl = ev.target.result;
+        saveState();
+        renderDetails();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+}
+
+// ---- Vista Cuestionario ----
+
+function renderQuestionnaire() {
+  const place = state.places.find((p) => p.id === currentPlaceId);
+  if (!place) {
+    currentView = "ranking";
+    render();
+    return;
+  }
+  const form = getFormById(place.categoryId);
+  const evals = getEvaluationsForPlace(place.id);
+  const myEval = evals[currentUser] || { answers: {} };
+  const answers = { ...myEval.answers };
+
+  const questionsHtml = form.questions
+    .map((q, idx) => {
+      const selected = answers[q.id] ?? 0;
+      const optionsHtml = q.options
+        .map(
+          (opt) => `
+          <button class="option-btn ${
+            selected === opt.value ? "active" : ""
+          }" data-q="${q.id}" data-v="${opt.value}">
+            <span>${opt.value}</span>
+            <span>${opt.emoji}</span>
+            <span>${opt.label}</span>
+          </button>`
+        )
+        .join("");
+      return `
+        <div class="question">
+          <div class="question-title">${idx + 1}. ${q.text}</div>
+          <div class="option-row">
+            ${optionsHtml}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  app.innerHTML = `
+    <div class="card">
+      <h2 class="center">${form.title}</h2>
+      <p class="small center">Lugar: <strong>${place.name}</strong></p>
+      <div style="max-height:55vh;overflow:auto;margin-top:8px;">
+        ${questionsHtml}
+      </div>
+      <button class="primary-btn" id="btn-send">Enviar evaluación</button>
+      <p class="small center" style="margin-top:4px;">
+        0 = ⚪ No aplica (se excluye del cálculo).
+      </p>
+    </div>
+  `;
+
+  app.querySelectorAll(".option-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const qId = btn.dataset.q;
+      const val = Number(btn.dataset.v);
+      answers[qId] = val;
+      // actualizar estilos
+      app
+        .querySelectorAll(`.option-btn[data-q="${qId}"]`)
+        .forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
+
+  document.getElementById("btn-send").addEventListener("click", () => {
+    // calcular puntaje
+    const { score100, score10 } = calculateScoreForAnswers(form, answers);
+    if (!state.evaluations[place.id]) state.evaluations[place.id] = {};
+    state.evaluations[place.id][currentUser] = {
+      userName: currentUser,
+      placeId: place.id,
+      categoryId: form.id,
+      answers,
+      score100,
+      score10,
+      updatedAt: Date.now(),
+    };
+    saveState();
+    alert(
+      `Evaluación guardada.
+Puntaje final: ${score100.toFixed(
+        2
+      )}/100
+Ranking: ${score10.toFixed(2)}`
+    );
+    currentView = "details";
+    render();
+  });
+}
+
+// Inicial
+render();
+</script>
+</body>
+</html>
